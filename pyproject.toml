@@ -14,6 +14,8 @@ dependencies = [
     "langchain-qdrant",
     "requests",
     "langchain",
+    "ragas>=0.4.4",
+    "openai>=2.31.0",
 ]
 
 [dependency-groups]
