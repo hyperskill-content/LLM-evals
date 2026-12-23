@@ -93,6 +93,20 @@ source .venv/bin/activate  # On macOS/Linux
 python main.py
 ```
 
+### Running the Evaluation
+
+`eval.py` scores the `user-query` traces in Langfuse with Ragas (faithfulness and answer relevancy) and pushes the scores back to Langfuse. Run the application first so there are traces to evaluate:
+
+```bash
+# Evaluate every user-query trace
+uv run python eval.py
+
+# Only traces from the last 24 hours, at most 5 of them
+uv run python eval.py --since-hours 24 --max-items 5
+```
+
+The evaluation uses the same `OPENAI_*` and `LANGFUSE_*` variables as the application. It requires Python 3.11+ and version 5 of the Langfuse SDK, which reads traces through the observations API that current Langfuse servers expose.
+
 ### Adding New Dependencies
 
 To add new packages to the project:
@@ -161,6 +175,7 @@ Here are the main directories and files in this repo:
   │   └── task_5.md
   ├── .env.sample
   ├── .gitignore
+  ├── eval.py
   ├── main.py
   ├── pyproject.toml
   ├── README.md
