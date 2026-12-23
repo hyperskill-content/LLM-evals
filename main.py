@@ -202,6 +202,31 @@ def generate_context(ai_message: AIMessage) -> None:
 
 
 # ---------------------------
+# User Feedback
+# ---------------------------
+def collect_feedback() -> tuple[str, str]:
+    """
+    Ask the user whether the whole conversation was helpful and why.
+
+    :returns
+        A tuple of (feedback, comment). The feedback is normalized to exactly
+        "Yes" or "No" so the categorical score has consistent categories.
+    """
+    while True:
+        answer = input("Was this conversation helpful? (Yes/No): ").strip().lower()
+        if answer in ("yes", "y"):
+            feedback = "Yes"
+            break
+        if answer in ("no", "n"):
+            feedback = "No"
+            break
+        print("Please answer Yes or No.")
+
+    comment = input("Please give us a reason for your answer. This will help us improve: ").strip()
+    return feedback, comment
+
+
+# ---------------------------
 # Main Conversation Loop
 # ---------------------------
 def main():
@@ -310,6 +335,19 @@ def main():
 
                     print(f"System: {response.content}")
                     conversation.append(response)
+
+        # The conversation is over. Feedback is collected after the last "user-query"
+        # span has ended, so the time the user spends typing is not counted as latency
+        feedback, user_comment = collect_feedback()
+
+        # Score the whole conversation (session level), not an individual trace
+        langfuse.create_score(
+            session_id=session_id,
+            name="conversation_usefulness",
+            value=feedback,
+            data_type="CATEGORICAL",
+            comment=user_comment or None,
+        )
 
     except Exception as e:
         print(f"An unexpected error occurred in the main loop: {e}")
